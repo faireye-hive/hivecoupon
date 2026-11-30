@@ -1,0 +1,86 @@
+{
+  "hive": {
+    "rpcNodes": [
+      "https://api.hive.blog",
+      "https://api.openhive.network"
+    ],
+    "hafSqlOperationsUrl": "https://rpc.mahdiyari.info/hafsql/operations/custom_json/"
+  },
+  "customJson": {
+    "offersId": "cupom_offers",
+    "commentsId": "cupom_comments",
+    "version": 1
+  },
+  "feed": {
+    "operationsPageSize": 100,
+    "maximumOperationsPageSize": 1000
+  },
+  "display": {
+    "locale": "pt-BR",
+    "currency": "BRL"
+  },
+  "ui": {
+    "theme": {
+      "ink": "#111827",
+      "muted": "#647084",
+      "line": "#eceef2",
+      "paper": "#ffffff",
+      "surface": "#f9fafb",
+      "dark": "#242426",
+      "accent": "#dc2626",
+      "accentStrong": "#b91c1c",
+      "accentSoft": "#fef2f2",
+      "heroAccent": "#fee2e2"
+    },
+    "buttons": {
+      "height": "42px",
+      "radius": "10px"
+    },
+    "icons": {
+      "search": "<circle cx=\"11\" cy=\"11\" r=\"7.2\"/><path d=\"m16.5 16.5 4 4\"/>",
+      "message": "<path d=\"M21 11.5a8.4 8.4 0 0 1-8.8 8.4 9.3 9.3 0 0 1-4-.9L3 20l1.1-4.4a8 8 0 0 1-1.1-4.1 8.4 8.4 0 0 1 8.8-8.4 8.4 8.4 0 0 1 9.2 8.4Z\"/>",
+      "bell": "<path d=\"M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9\"/><path d=\"M10 21h4\"/>",
+      "plus": "<path d=\"M12 5v14M5 12h14\"/>",
+      "grid": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/>",
+      "list": "<path d=\"M9 6h12M9 12h12M9 18h12\"/><path d=\"M4 6h.01M4 12h.01M4 18h.01\"/>",
+      "heart": "<path d=\"M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z\"/>",
+      "bookmark": "<path d=\"M6 4.8A1.8 1.8 0 0 1 7.8 3h8.4A1.8 1.8 0 0 1 18 4.8V21l-6-4-6 4V4.8Z\"/>",
+      "zap": "<path d=\"m13 2-3 8h7l-6 12 1-9H5l8-11Z\"/>",
+      "game": "<path d=\"M6 9h12a4 4 0 0 1 3.8 5l-1 3a2 2 0 0 1-3.2 1l-2.2-2H8.6l-2.2 2a2 2 0 0 1-3.2-1l-1-3A4 4 0 0 1 6 9Z\"/><path d=\"M7 12v4m-2-2h4m7-1h.01M18 15h.01\"/>",
+      "monitor": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M8 21h8m-4-4v4\"/>",
+      "code": "<path d=\"m8 8-4 4 4 4m8-8 4 4-4 4m-3-11-2 14\"/>",
+      "shirt": "<path d=\"m16 4 5 3-3 5-2-1v10H8V11l-2 1-3-5 5-3a4 4 0 0 0 8 0Z\"/>",
+      "home": "<path d=\"m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1V10Z\"/>",
+      "more": "<circle cx=\"5\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/>",
+      "store": "<path d=\"M3 10h18l-1.5-6h-15L3 10Z\"/><path d=\"M5 10v10h14V10M9 20v-6h6v6\"/>",
+      "trend": "<path d=\"m3 17 6-6 4 4 8-9\"/><path d=\"M15 6h6v6\"/>",
+      "refresh": "<path d=\"M20 7v5h-5\"/><path d=\"M19 12a7 7 0 1 0-2 5\"/>",
+      "menu": "<path d=\"M4 6h16M4 12h16M4 18h16\"/>",
+      "send": "<path d=\"m3 3 18 9-18 9 4-9-4-9Zm4 9h14\"/>",
+      "arrow": "<path d=\"m9 18 6-6-6-6\"/>",
+      "arrowRight": "<path d=\"M4 12h15m-6-6 6 6-6 6\"/>",
+      "external": "<path d=\"M7 17 17 7M7 7h10v10\"/>",
+      "flame": "<path d=\"M12 22c4.4 0 7-3.2 7-7.1 0-2.6-1.3-4.7-3.6-6.9-.2 2.1-1.2 3.4-2.1 4.1C13.8 7.4 11.8 3.7 8 2 9 6 6 8.5 5 11.2 3.2 16 6.2 22 12 22Z\"/>",
+      "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>",
+      "tag": "<path d=\"M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1\"/>",
+      "check": "<path d=\"m5 12 4 4L19 6\"/>",
+      "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>",
+      "whatsapp": "<path d=\"M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.7a8.5 8.5 0 1 1 16.3-3.8Z\"/><path d=\"M8.5 8.3c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.7c-.2.2-.2.4-.1.6.5 1 1.3 1.8 2.3 2.3.2.1.4.1.6-.1l.7-.7c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .4-.2 1.1-.6 1.4-.4.4-1.1.7-1.8.6-1.1-.1-2.5-.8-3.9-2-1.2-1.1-2-2.5-2.3-3.5-.3-1 .1-2.2.7-2.8Z\"/>"
+    }
+  },
+  "stores": [
+    { "name": "Amazon", "tag": "amazon", "className": "amazon", "mark": "a" },
+    { "name": "Mercado Livre", "tag": "mercadolivre", "className": "meli", "mark": "ML" },
+    { "name": "AliExpress", "tag": "aliexpress", "className": "ali", "mark": "Ali" },
+    { "name": "Shopee", "tag": "shopee", "className": "shopee", "mark": "S" },
+    { "name": "Magalu", "tag": "magalu", "className": "magalu", "mark": "m" }
+  ],
+  "categories": [
+    { "name": "Jogos", "key": "games", "icon": "game" },
+    { "name": "Eletrônicos", "key": "electronics", "icon": "monitor" },
+    { "name": "Software", "key": "software", "icon": "code" },
+    { "name": "Moda", "key": "fashion", "icon": "shirt" },
+    { "name": "Casa e Decoração", "key": "home", "icon": "home" },
+    { "name": "Outros", "key": "other", "icon": "more" }
+  ]
+}

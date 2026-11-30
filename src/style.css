@@ -17,6 +17,8 @@
   --hero-accent: #fee2e2;
   --heading: Manrope, 'DM Sans', sans-serif;
   --radius: 16px;
+  --button-height: 42px;
+  --button-radius: 10px;
 }
 
 * { box-sizing: border-box; }
@@ -53,8 +55,8 @@ svg { flex: none; }
 .search-box::after { content: 'Ctrl  K'; flex: none; padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; background: white; color: var(--muted); font-size: 10px; font-weight: 700; }
 .post-button, .profile-button, .mobile-menu, .primary-button, .hero-cta, .store-cta {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 42px; padding: 9px 14px; border: 1px solid transparent;
-  border-radius: 10px; font-size: 14px; font-weight: 700;
+  min-height: var(--button-height); padding: 9px 14px; border: 1px solid transparent;
+  border-radius: var(--button-radius); font-size: 14px; font-weight: 700;
 }
 .post-button, .primary-button { background: var(--accent); color: white; }
 .post-button:hover, .primary-button:hover { background: var(--accent-strong); }

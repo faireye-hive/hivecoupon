@@ -1,14 +1,17 @@
-const HIVE_NODES = ['https://api.hive.blog', 'https://api.openhive.network']
-export const CUPOM_CUSTOM_JSON_ID = 'cupom_offers'
-export const CUPOM_COMMENTS_CUSTOM_JSON_ID = 'cupom_comments'
+import { t } from './i18n.js'
+import config from './config.json'
+
+const HIVE_NODES = config.hive.rpcNodes
+export const CUPOM_CUSTOM_JSON_ID = config.customJson.offersId
+export const CUPOM_COMMENTS_CUSTOM_JSON_ID = config.customJson.commentsId
 export function getOfferCustomJsonId(offerId) {
   if (typeof offerId !== 'string' || !offerId) return CUPOM_COMMENTS_CUSTOM_JSON_ID
   if (offerId.length <= 32) return offerId
   const compactUuid = offerId.replaceAll('-', '')
   return compactUuid.length <= 32 ? compactUuid : CUPOM_COMMENTS_CUSTOM_JSON_ID
 }
-const HAFSQL_ENDPOINT = 'https://rpc.mahdiyari.info/hafsql/operations/custom_json/'
-const APP_VERSION = 1
+const HAFSQL_ENDPOINT = config.hive.hafSqlOperationsUrl
+const APP_VERSION = config.customJson.version
 let rpcId = 1
 let nodeIndex = 0
 
@@ -22,14 +25,14 @@ async function hiveRpc(method, params = []) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ jsonrpc: '2.0', method: 'condenser_api.' + method, params, id: rpcId++ }),
       })
-      if (!response.ok) throw new Error('Nó Hive respondeu HTTP ' + response.status)
+      if (!response.ok) throw new Error(t('hive.nodeHttp', { status: response.status }))
       const payload = await response.json()
-      if (payload.error) throw new Error(payload.error.message || 'Erro retornado pela API Hive')
+      if (payload.error) throw new Error(payload.error.message || t('hive.apiError'))
       nodeIndex = (nodeIndex + attempt) % HIVE_NODES.length
       return payload.result
     } catch (error) { lastError = error }
   }
-  throw new Error(lastError?.message || 'Não foi possível acessar um nó Hive.')
+  throw new Error(lastError?.message || t('hive.nodeUnavailable'))
 }
 
 export async function accountExists(username) {
@@ -38,17 +41,17 @@ export async function accountExists(username) {
 }
 
 export async function getCupomOperations({ start, limit = 1000, customId = CUPOM_CUSTOM_JSON_ID } = {}) {
-  const query = new URLSearchParams({ limit: String(Math.min(Math.max(limit, 1), 1000)) })
+  const query = new URLSearchParams({ limit: String(Math.min(Math.max(limit, 1), config.feed.maximumOperationsPageSize)) })
   if (start) query.set('start', String(start))
   const response = await fetch(HAFSQL_ENDPOINT + encodeURIComponent(customId) + '?' + query, {
     headers: { Accept: 'application/json' },
   })
-  if (!response.ok) throw new Error('HAFSQL respondeu HTTP ' + response.status)
+  if (!response.ok) throw new Error(t('hive.hafHttp', { status: response.status }))
   const payload = await response.json()
   const operations = Array.isArray(payload) ? payload
     : Array.isArray(payload.result) ? payload.result
       : Array.isArray(payload.data) ? payload.data : null
-  if (!operations) throw new Error(payload.error || 'Resposta do HAFSQL em formato inesperado.')
+  if (!operations) throw new Error(payload.error || t('hive.hafUnexpected'))
   return operations
 }
 
@@ -72,11 +75,11 @@ export function parseCupomOperation(operation) {
 
 function keychainRequest(run) {
   return new Promise((resolve, reject) => {
-    if (!window.hive_keychain) return reject(new Error('Hive Keychain não foi encontrado. Ative a extensão no navegador.'))
+    if (!window.hive_keychain) return reject(new Error(t('hive.keychainMissing')))
     try {
       run(window.hive_keychain, (response) => {
         if (response?.success) resolve(response)
-        else reject(new Error(response?.message || response?.error || 'A solicitação foi cancelada ou rejeitada no Keychain.'))
+        else reject(new Error(response?.message || response?.error || t('hive.requestRejected')))
       })
     } catch (error) { reject(error) }
   })
@@ -84,10 +87,10 @@ function keychainRequest(run) {
 
 export async function signInWithKeychain(username) {
   const normalized = username.trim().toLowerCase().replace(/^@/, '')
-  if (!/^[a-z0-9][a-z0-9.-]{1,14}[a-z0-9]$/.test(normalized)) throw new Error('Digite um nome de conta Hive válido.')
-  if (!await accountExists(normalized)) throw new Error('A conta @' + normalized + ' não foi encontrada na Hive.')
+  if (!/^[a-z0-9][a-z0-9.-]{1,14}[a-z0-9]$/.test(normalized)) throw new Error(t('hive.invalidAccount'))
+  if (!await accountExists(normalized)) throw new Error(t('hive.accountNotFound', { account: normalized }))
   const challenge = 'Login no CUpom | ' + crypto.randomUUID() + ' | ' + new Date().toISOString()
-  await keychainRequest((keychain, callback) => keychain.requestSignBuffer(normalized, challenge, 'Posting', callback, null, 'Entrar no CUpom'))
+  await keychainRequest((keychain, callback) => keychain.requestSignBuffer(normalized, challenge, 'Posting', callback, null, t('login.keychainMemo')))
   sessionStorage.setItem('cupom-hive-account', normalized)
   return normalized
 }
