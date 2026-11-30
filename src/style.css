@@ -472,7 +472,7 @@ svg { flex: none; }
 @media (max-width: 1100px) {
   .nav-wrap { grid-template-columns: minmax(0, 1fr) auto auto auto; padding: 12px 20px; gap: 10px; }
   .main-nav { display: none; }
-  .main-nav.menu-open { display: grid; gap: 4px; position: absolute; z-index: 6; right: 16px; top: 62px; padding: 10px; margin: 0; background: white; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 24px #11182715; }
+  .main-nav.menu-open { display: grid; gap: 4px; position: absolute; z-index: 6; right: 16px; top: calc(100% + 6px); padding: 10px; margin: 0; background: white; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 24px #11182715; }
   .search-box { grid-column: 1 / -1; grid-row: 2; }
   .mobile-menu { display: inline-flex; }
   .deal-list.grid-view { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -481,11 +481,13 @@ svg { flex: none; }
 @media (max-width: 760px) {
   .page-shell { padding: 16px 16px 28px; }
   .nav-wrap { padding: 10px 16px; }
-  .welcome-row { display: none; }
-  .welcome-row h1 { font-size: clamp(2rem, 5.5vw, 2.8rem); }
-  .welcome-row .eyebrow { font-size: 10px; }
-  .welcome-copy { font-size: 16px; margin: 16px 0 20px; }
-  .hero-cta { min-height: 46px; font-size: 16px; padding-inline: 19px; }
+  .welcome-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 34%); gap: 14px; min-height: 0; margin-bottom: 8px; padding: 20px; border-radius: 18px; background: var(--surface); overflow: hidden; }
+  .welcome-row h1 { font-size: clamp(1.8rem, 5.5vw, 2.5rem); }
+  .welcome-row .eyebrow { font-size: 11px; }
+  .welcome-copy { font-size: 15px; margin: 10px 0 14px; }
+  .hero-cta { min-height: 42px; font-size: 14px; padding-inline: 15px; }
+  .hero-art { min-width: 0; height: auto; }
+  .shopping-illustration { max-height: 180px; }
   .category-strip { display: flex; gap: 10px; overflow-x: auto; margin: 4px 0 28px; padding: 4px 3px 12px; }
   .category-strip, .tabs { scrollbar-width: none; }
   .category-strip::-webkit-scrollbar, .tabs::-webkit-scrollbar { display: none; }
@@ -499,12 +501,12 @@ svg { flex: none; }
   .join-card { grid-column: auto; }
 }
 @media (max-width: 520px) {
-  .welcome-row { grid-template-columns: minmax(0, 1fr); padding-top: 24px; gap: 0; }
+  .welcome-row { grid-template-columns: minmax(0, 1fr); padding: 18px; gap: 0; }
   .welcome-row h1 { font-size: clamp(2rem, 8.6vw, 2.6rem); }
   .welcome-row .eyebrow { font-size: 11px; }
   .welcome-copy { max-width: 32ch; }
-  .hero-art { margin: 14px auto 0; width: min(100%, 330px); }
-  .shopping-illustration { max-height: 200px; }
+  .hero-art { margin: 8px auto 0; width: min(100%, 260px); height: 130px; }
+  .shopping-illustration { max-height: 130px; }
   .feed-heading h2 { font-size: 22px; }
   .feed-head { display: grid; }
   .tabs { max-width: 100%; }

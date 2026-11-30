@@ -252,6 +252,8 @@ function renderOffers() {
   if (activeTab === 'featured') list.sort((a, b) => voteCount(b) - voteCount(a))
   if (activeTab === 'hot') list.sort((a, b) => (voteCount(b) + b.comments.length * 2) - (voteCount(a) + a.comments.length * 2))
   if (searchTerm) list = list.filter((item) => (item.offer.title + ' ' + item.author + ' ' + item.offer.store + ' ' + offerCategory(item.offer) + ' ' + (item.offer.tags || []).join(' ') + ' ' + (item.offer.coupon || '') + ' ' + (item.offer.description || '')).toLowerCase().includes(searchTerm))
+  const feedStatus = document.querySelector('#feed-status')
+  feedStatus.textContent = list.length === 1 ? t('feed.countOne') : t('feed.countMany', { count: list.length })
   if (!list.length) {
     const empty = offers.length ? t('feed.emptyFiltered') : t('feed.empty')
     const detail = offers.length ? t('feed.emptyFilteredHelp') : t('feed.emptyHelp')
@@ -305,7 +307,7 @@ function renderOffers() {
         <div class="deal-actions">
           <button type="button" class="vote-button ${voted ? 'voted' : ''}" data-vote aria-pressed="${Boolean(voted)}" aria-label="${t(voted ? 'offer.unvote' : 'offer.vote')}">${icon('flame', 17)} <b>${voteCount(discussion)}</b></button>
           <a class="comment-button" href="${href}" aria-label="${t('offer.openComments')}">${icon('message', 16)} <span>${discussion.comments.length}</span></a>
-          <button type="button" class="share-button" data-share aria-label="' + t('offer.shareWhatsapp') + '">${icon('whatsapp', 17)}</button>
+          <button type="button" class="share-button" data-share aria-label="${t('offer.shareWhatsapp')}">${icon('whatsapp', 17)}</button>
           <button type="button" class="save-button ${saved ? 'is-saved' : ''}" data-save aria-pressed="${saved}" aria-label="${t(saved ? 'offer.unsave' : 'offer.save')}" title="${t(saved ? 'offer.unsave' : 'offer.save')}">${icon('bookmark', 17)}</button>
         </div>
       </div>
@@ -397,7 +399,6 @@ async function loadOffers() {
     renderOffers()
     renderCurrentRoute()
     document.querySelector('#load-more').hidden = !operationStreamsHaveMore[CUPOM_CUSTOM_JSON_ID] && !operationStreamsHaveMore[CUPOM_COMMENTS_CUSTOM_JSON_ID]
-    status.textContent = offers.length === 1 ? t('feed.countOne') : t('feed.countMany', { count: offers.length })
   } catch (error) {
     renderOffers()
     renderCurrentRoute()
@@ -754,13 +755,23 @@ document.querySelector('#join-button').addEventListener('click', () => currentAc
 document.querySelector('#profile-button').addEventListener('click', () => currentAccount ? (signOutFromHive(), currentAccount = '', setAccountUI(), renderCurrentRoute(), showToast(t('login.disconnected'))) : openLogin())
 const mobileMenu = document.querySelector('.mobile-menu')
 const mainNav = document.querySelector('.main-nav')
-mobileMenu.addEventListener('click', () => {
-  const expanded = mainNav.classList.toggle('menu-open')
+function setMobileMenuOpen(expanded) {
+  mainNav.classList.toggle('menu-open', expanded)
   mobileMenu.setAttribute('aria-expanded', String(expanded))
   mobileMenu.setAttribute('aria-label', expanded ? t('navigation.closeMenu') : t('navigation.openMenu'))
+}
+mobileMenu.addEventListener('click', () => setMobileMenuOpen(!mainNav.classList.contains('menu-open')))
+document.addEventListener('click', (event) => {
+  if (mainNav.classList.contains('menu-open') && !mainNav.contains(event.target) && !mobileMenu.contains(event.target)) setMobileMenuOpen(false)
+})
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && mainNav.classList.contains('menu-open')) {
+    setMobileMenuOpen(false)
+    mobileMenu.focus()
+  }
 })
 mainNav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
-  if (mainNav.classList.contains('menu-open')) mobileMenu.click()
+  if (mainNav.classList.contains('menu-open')) setMobileMenuOpen(false)
 }))
 document.querySelector('#share-site').addEventListener('click', () => window.open('https://wa.me/?text=' + encodeURIComponent(t('toast.shareSite', { url: location.href })), '_blank', 'noopener,noreferrer'))
 document.querySelector('#language-button').addEventListener('click', () => setLocale(locale === 'en' ? 'pt-BR' : 'en'))
