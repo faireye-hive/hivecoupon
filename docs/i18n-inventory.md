@@ -21,7 +21,7 @@ Os catálogos estão em `src/locales/`; inglês (`en`) é o idioma padrão e por
 ## Próximos passos para adicionar outro idioma
 
 1. Criar um arquivo de catálogo com tag BCP 47 e as mesmas chaves e variáveis.
-2. Registrar o catálogo em `src/i18n.js` e adicionar um controle de idioma à interface chamando `setLocale()`.
+2. Registrar o catálogo em `src/i18n.js` e incluir o novo idioma no controle de alternância do cabeçalho, usando `setLocale()`.
 3. Manter os valores canônicos de categorias e filtros estáveis; traduzir apenas os rótulos exibidos.
 4. Mover formatação de moeda e data para formatadores por localidade; moeda de uma oferta deve refletir a moeda publicada, não necessariamente o idioma da interface.
 5. Rodar `npm run check:i18n` para validar chaves e interpoladores e `npm run build`.

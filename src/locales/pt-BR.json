@@ -16,6 +16,7 @@
     "logout": "Sair de @{account}",
     "openMenu": "Abrir menu",
     "closeMenu": "Fechar menu",
+    "changeLanguage": "Mudar para inglês",
     "mainLabel": "Navegação principal"
   },
   "hero": {
@@ -88,6 +89,7 @@
     "unvote": "Remover voto nesta oferta",
     "votePublished": "Voto publicado na Hive.",
     "voteRemoved": "Voto removido na Hive.",
+    "voteMemo": "Votar em oferta do CUpom",
     "comments": "Comentários",
     "openComments": "Abrir comentários da oferta",
     "share": "Compartilhar",
@@ -138,6 +140,7 @@
     "replySent": "Resposta enviada para a Hive.",
     "commentSent": "Comentário enviado para a Hive.",
     "messageRequired": "Escreva uma mensagem antes de publicar.",
+    "keychainMemo": "Comentar em oferta do CUpom",
     "parentTarget": "Em resposta a @{account}",
     "otherTarget": "Em resposta a outro comentário",
     "title": "Comentários"
@@ -157,7 +160,8 @@
     "connected": "Conectado como @{account}",
     "disconnected": "Sessão desconectada.",
     "close": "Fechar",
-    "keychainMemo": "Entrar no CUpom"
+    "keychainMemo": "Entrar no CUpom",
+    "challenge": "Entrar no CUpom | {nonce} | {timestamp}"
   },
   "publish": {
     "title": "Compartilhar uma oferta",
@@ -187,6 +191,7 @@
     "invalidUrl": "Use links começando com http:// ou https://.",
     "storeRequired": "Digite o nome da loja.",
     "sent": "custom_json enviado para a Hive.",
+    "keychainMemo": "Publicar oferta no CUpom",
     "close": "Fechar",
     "jsonLabel": "CUSTOM_JSON · {id}"
   },
@@ -221,6 +226,7 @@
     "apiError": "Erro retornado pela API Hive",
     "nodeUnavailable": "Não foi possível acessar um nó Hive.",
     "hafHttp": "HAFSQL respondeu HTTP {status}",
+    "hafTimeout": "O HAFSQL demorou para responder. Tente novamente.",
     "hafUnexpected": "Resposta do HAFSQL em formato inesperado.",
     "invalidAccount": "Digite um nome de conta Hive válido.",
     "accountNotFound": "A conta @{account} não foi encontrada na Hive.",

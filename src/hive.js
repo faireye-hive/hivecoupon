@@ -43,9 +43,20 @@ export async function accountExists(username) {
 export async function getCupomOperations({ start, limit = 1000, customId = CUPOM_CUSTOM_JSON_ID } = {}) {
   const query = new URLSearchParams({ limit: String(Math.min(Math.max(limit, 1), config.feed.maximumOperationsPageSize)) })
   if (start) query.set('start', String(start))
-  const response = await fetch(HAFSQL_ENDPOINT + encodeURIComponent(customId) + '?' + query, {
-    headers: { Accept: 'application/json' },
-  })
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), config.hive.hafSqlTimeoutMs)
+  let response
+  try {
+    response = await fetch(HAFSQL_ENDPOINT + encodeURIComponent(customId) + '?' + query, {
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    })
+  } catch (error) {
+    if (error.name === 'AbortError') throw new Error(t('hive.hafTimeout'))
+    throw error
+  } finally {
+    clearTimeout(timeout)
+  }
   if (!response.ok) throw new Error(t('hive.hafHttp', { status: response.status }))
   const payload = await response.json()
   const operations = Array.isArray(payload) ? payload
@@ -89,7 +100,7 @@ export async function signInWithKeychain(username) {
   const normalized = username.trim().toLowerCase().replace(/^@/, '')
   if (!/^[a-z0-9][a-z0-9.-]{1,14}[a-z0-9]$/.test(normalized)) throw new Error(t('hive.invalidAccount'))
   if (!await accountExists(normalized)) throw new Error(t('hive.accountNotFound', { account: normalized }))
-  const challenge = 'Login no CUpom | ' + crypto.randomUUID() + ' | ' + new Date().toISOString()
+  const challenge = t('login.challenge', { nonce: crypto.randomUUID(), timestamp: new Date().toISOString() })
   await keychainRequest((keychain, callback) => keychain.requestSignBuffer(normalized, challenge, 'Posting', callback, null, t('login.keychainMemo')))
   sessionStorage.setItem('cupom-hive-account', normalized)
   return normalized
@@ -143,19 +154,21 @@ export function publishOffer(account, offer) {
       affiliateUrl: offer.affiliateUrl.trim(),
       image: offer.image.trim(),
       description: offer.description.trim(),
+      category: String(offer.category || ''),
+      tags: Array.isArray(offer.tags) ? offer.tags.slice(0, 5).map((tag) => String(tag).trim()).filter(Boolean) : [],
     },
   }
-  return broadcastCupom(account, payload, 'Publicar oferta no CUpom').then((result) => ({ ...payload, author: account, result }))
+  return broadcastCupom(account, payload, t('publish.keychainMemo')).then((result) => ({ ...payload, author: account, result }))
 }
 
 export function publishReply(account, offerId, body, parentId = '') {
   const payload = { type: 'offer.comment', offerId, commentId: makeId('cm'), parentId, body: body.trim() }
-  return broadcastCupom(account, payload, 'Comentar em oferta do CUpom').then((result) => ({ ...payload, author: account, result }))
+  return broadcastCupom(account, payload, t('comments.keychainMemo')).then((result) => ({ ...payload, author: account, result }))
 }
 
 export function voteForOffer(account, offerId, value) {
   const payload = { type: 'offer.vote', offerId, value: value ? 1 : 0 }
-  return broadcastCupom(account, payload, 'Votar em oferta do CUpom')
+  return broadcastCupom(account, payload, t('offer.voteMemo'))
 }
 
 export function getStoredAccount() {

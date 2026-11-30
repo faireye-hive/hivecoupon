@@ -4,7 +4,8 @@
       "https://api.hive.blog",
       "https://api.openhive.network"
     ],
-    "hafSqlOperationsUrl": "https://rpc.mahdiyari.info/hafsql/operations/custom_json/"
+    "hafSqlOperationsUrl": "https://rpc.mahdiyari.info/hafsql/operations/custom_json/",
+    "hafSqlTimeoutMs": 15000
   },
   "customJson": {
     "offersId": "cupom_offers",
@@ -76,11 +77,11 @@
     { "name": "Magalu", "tag": "magalu", "className": "magalu", "mark": "m" }
   ],
   "categories": [
-    { "name": "Jogos", "key": "games", "icon": "game" },
-    { "name": "Eletrônicos", "key": "electronics", "icon": "monitor" },
-    { "name": "Software", "key": "software", "icon": "code" },
-    { "name": "Moda", "key": "fashion", "icon": "shirt" },
-    { "name": "Casa e Decoração", "key": "home", "icon": "home" },
-    { "name": "Outros", "key": "other", "icon": "more" }
+    { "name": "Jogos", "key": "games", "icon": "game", "keywords": ["gta", "playstation", "ps3", "ps4", "ps5", "xbox", "nintendo", "videogame", "video game", "jogo", "game", "gaming"] },
+    { "name": "Eletrônicos", "key": "electronics", "icon": "monitor", "keywords": ["tv", "televisão", "television", "monitor", "fone", "headphone", "phone", "celular", "smartphone", "notebook", "laptop", "tablet", "eletrônico", "electronic"] },
+    { "name": "Software", "key": "software", "icon": "code", "keywords": ["software", "license", "licença", "antivirus", "antivírus", "windows", "office", "app"] },
+    { "name": "Moda", "key": "fashion", "icon": "shirt", "keywords": ["shirt", "t-shirt", "camiseta", "dress", "vestido", "pants", "calça", "shoes", "tênis", "tenis", "fashion", "moda"] },
+    { "name": "Casa e Decoração", "key": "home", "icon": "home", "keywords": ["furniture", "móvel", "sofa", "sofá", "kitchen", "cozinha", "decoration", "decoração", "home", "casa"] },
+    { "name": "Outros", "key": "other", "icon": "more", "keywords": [] }
   ]
 }

@@ -17,6 +17,7 @@
     "logout": "Log out of @{account}",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
+    "changeLanguage": "Switch to Portuguese",
     "mainLabel": "Main navigation"
   },
   "hero": {
@@ -89,6 +90,7 @@
     "unvote": "Remove vote from this deal",
     "votePublished": "Vote published on Hive.",
     "voteRemoved": "Vote removed on Hive.",
+    "voteMemo": "Vote for a CUpom deal",
     "comments": "Comments",
     "openComments": "Open deal comments",
     "share": "Share",
@@ -139,6 +141,7 @@
     "replySent": "Reply sent to Hive.",
     "commentSent": "Comment sent to Hive.",
     "messageRequired": "Write a message before posting.",
+    "keychainMemo": "Comment on a CUpom deal",
     "parentTarget": "In reply to @{account}",
     "otherTarget": "In reply to another comment",
     "title": "Comments"
@@ -158,7 +161,8 @@
     "connected": "Connected as @{account}",
     "disconnected": "Session disconnected.",
     "close": "Close",
-    "keychainMemo": "Log in to CUpom"
+    "keychainMemo": "Log in to CUpom",
+    "challenge": "Log in to CUpom | {nonce} | {timestamp}"
   },
   "publish": {
     "title": "Share a deal",
@@ -188,6 +192,7 @@
     "invalidUrl": "Use links starting with http:// or https://.",
     "storeRequired": "Enter the store name.",
     "sent": "custom_json sent to Hive.",
+    "keychainMemo": "Post a deal on CUpom",
     "close": "Close",
     "jsonLabel": "CUSTOM_JSON · {id}"
   },
@@ -222,6 +227,7 @@
     "apiError": "Error returned by the Hive API",
     "nodeUnavailable": "Could not reach a Hive node.",
     "hafHttp": "HAFSQL responded with HTTP {status}",
+    "hafTimeout": "HAFSQL took too long to respond. Try again.",
     "hafUnexpected": "HAFSQL response in an unexpected format.",
     "invalidAccount": "Enter a valid Hive account name.",
     "accountNotFound": "The account @{account} was not found on Hive.",

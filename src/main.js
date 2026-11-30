@@ -1,5 +1,5 @@
 import './style.css'
-import { t, locale } from './i18n.js'
+import { t, locale, setLocale } from './i18n.js'
 import config from './config.json'
 import { getCupomOperations, parseCupomOperation, getStoredAccount, isSafeHttpUrl, publishOffer, publishReply, signInWithKeychain, signOutFromHive, voteForOffer, CUPOM_CUSTOM_JSON_ID, CUPOM_COMMENTS_CUSTOM_JSON_ID, getOfferCustomJsonId, makeCupomOperation } from './hive.js'
 
@@ -21,10 +21,10 @@ const offerCommentsHaveMore = new Map()
 const offerCommentFetchState = new Map()
 const offerCommentRequests = new Map()
 const OPERATIONS_PAGE_SIZE = config.feed.operationsPageSize
-let activeTab = 'Destaques'
+let activeTab = 'featured'
 let searchTerm = ''
-let activeCategory = 'Todas'
-let activeStore = 'Todas as lojas'
+let activeCategory = ''
+let activeStore = ''
 let displayMode = 'grid'
 let savedOffers = new Set()
 try { savedOffers = new Set(JSON.parse(localStorage.getItem('cupom:saved-offers') || '[]')) } catch { /* Ignore malformed browser storage. */ }
@@ -64,6 +64,12 @@ function displayPrice(value) {
   return Number.isFinite(amount) ? brlFormatter.format(amount) : String(value ?? '').trim()
 }
 
+function offerKindLabel(kind) {
+  if (['Cupom', 'Coupon'].includes(kind)) return t('publish.couponKind')
+  if (['Oferta', 'Deal'].includes(kind)) return t('publish.offerKind')
+  return escapeHTML(kind || t('publish.offerKind'))
+}
+
 function renderOfferPrice(offer, className = 'price-row') {
   const price = displayPrice(offer.price) || t('offer.priceOnRequest')
   const oldPrice = displayPrice(offer.oldPrice)
@@ -85,14 +91,11 @@ function offerDiscount(offer) {
 }
 const findStore = (name) => stores.find((store) => store.name === name)
 function offerCategory(offer) {
-  if (categories.some(({ name }) => name === offer.category)) return offer.category
+  const storedCategory = categories.find(({ name, key }) => name === offer.category || key === offer.category)
+  if (storedCategory) return storedCategory.name
   const text = `${offer.title || ''} ${offer.description || ''}`.toLowerCase()
-  if (/\b(gta|playstation|ps[345]|xbox|nintendo|videogame|video game|jogo|game)\b/.test(text)) return 'Jogos'
-  if (/\b(tv|televis[aã]o|monitor|fone|headphone|celular|smartphone|notebook|tablet)\b/.test(text)) return 'Eletrônicos'
-  if (/\b(software|licen[cç]a|antiv[ií]rus|windows|office)\b/.test(text)) return 'Software'
-  if (/\b(camiseta|vestido|cal[cç]a|tenis|t[eê]nis|moda)\b/.test(text)) return 'Moda'
-  if (/\b(m[eó]vel|sof[aá]|cozinha|decora[cç][aã]o|casa)\b/.test(text)) return 'Casa e Decoração'
-  return 'Outros'
+  const inferredCategory = categories.find(({ key, keywords = [] }) => key !== 'other' && keywords.some((keyword) => text.includes(keyword.toLowerCase())))
+  return inferredCategory?.name || categories.find(({ key }) => key === 'other')?.name || ''
 }
 const offerHref = (id) => '#offer/' + encodeURIComponent(id)
 const getRouteOfferId = () => {
@@ -110,9 +113,10 @@ document.querySelector('#app').innerHTML = [
       <nav class="main-nav" id="main-nav" aria-label="${t('navigation.mainLabel')}">
         <a class="nav-link nav-link-active" href="#top">${t('navigation.home')}</a>
         <a class="nav-link" href="#deal-list">${t('navigation.offers')}</a>
-        <a class="nav-link" href="#deal-list" data-quick-filter="Cupons">${icon('tag', 16)} ${t('navigation.coupons')}</a>
-        <button class="nav-link nav-action" type="button" data-quick-filter="Favoritos" aria-pressed="false">${t('navigation.favorites')}</button>
+        <a class="nav-link" href="#deal-list" data-quick-filter="coupons">${icon('tag', 16)} ${t('navigation.coupons')}</a>
+        <button class="nav-link nav-action" type="button" data-quick-filter="favorites" aria-pressed="false">${t('navigation.favorites')}</button>
         <a class="nav-link" href="#deal-categories">${icon('grid', 16)} ${t('navigation.categories')}</a>
+        <button class="nav-link nav-action" type="button" id="language-button" aria-label="${t('navigation.changeLanguage')}">${locale === 'en' ? 'PT' : 'EN'}</button>
       </nav>
       <label class="search-box">${icon('search', 19)}
         <input id="search-input" type="search" aria-label="${t('navigation.search')}" placeholder="${t('navigation.search')}" autocomplete="off">
@@ -158,15 +162,15 @@ document.querySelector('#app').innerHTML = [
     <div class="feed-column">
       <div class="feed-heading"><h2>${t('feed.featured')}</h2><button type="button" class="refresh-button" id="refresh-button">${icon('refresh', 17)} ${t('feed.refresh')}</button></div>
       <div class="feed-head"><div class="tabs" role="tablist" aria-label="${t('feed.sortLabel')}">
-        ${[['Destaques','featured'], ['Recentes','recent'], ['Cupons','coupons'], ['Mais baratos','cheapest'], ['Em alta','hot']].map(([tab, key], i) => `<button type="button" role="tab" aria-selected="${i === 0}" class="feed-tab ${i === 0 ? 'active' : ''}" data-tab="${tab}">${key === 'featured' ? icon('flame', 15) : key === 'recent' ? icon('clock', 15) : key === 'coupons' ? icon('tag', 15) : key === 'cheapest' ? '↓' : icon('trend', 15)} ${t('feed.' + key)}</button>`).join('')}
-      </div><div class="feed-tools"><label class="store-filter-wrap">${icon('store', 15)}<select id="store-filter" aria-label="${t('feed.storeFilter')}"><option>${t('feed.allStores')}</option>${stores.map((store) => `<option>${store.name}</option>`).join('')}</select></label><div class="view-toggle" role="group" aria-label="${t('feed.viewMode')}"><button type="button" data-view="list" aria-pressed="false" aria-label="${t('feed.listView')}">${icon('list', 17)}</button><button type="button" data-view="grid" aria-pressed="true" aria-label="${t('feed.gridView')}">${icon('grid', 17)}</button></div></div></div>
+        ${['featured', 'recent', 'coupons', 'cheapest', 'hot'].map((key, i) => `<button type="button" role="tab" aria-selected="${i === 0}" class="feed-tab ${i === 0 ? 'active' : ''}" data-tab="${key}">${key === 'featured' ? icon('flame', 15) : key === 'recent' ? icon('clock', 15) : key === 'coupons' ? icon('tag', 15) : key === 'cheapest' ? '↓' : icon('trend', 15)} ${t('feed.' + key)}</button>`).join('')}
+      </div><div class="feed-tools"><label class="store-filter-wrap">${icon('store', 15)}<select id="store-filter" aria-label="${t('feed.storeFilter')}"><option value="">${t('feed.allStores')}</option>${stores.map((store) => `<option value="${store.name}">${store.name}</option>`).join('')}</select></label><div class="view-toggle" role="group" aria-label="${t('feed.viewMode')}"><button type="button" data-view="list" aria-pressed="false" aria-label="${t('feed.listView')}">${icon('list', 17)}</button><button type="button" data-view="grid" aria-pressed="true" aria-label="${t('feed.gridView')}">${icon('grid', 17)}</button></div></div></div>
       <div id="feed-status" class="feed-status" role="status">${t('feed.loading')}</div>
       <div id="offer-list" class="deal-list grid-view"></div>
       <button type="button" id="load-more" class="load-more-button" hidden>${t('feed.loadMore')}</button>
     </div>
     <aside class="sidebar" aria-label="${t('sidebar.label')}">
       <section class="side-card coupon-promo-card">
-        <div class="coupon-promo-art">${icon('tag', 47)}<b>%</b></div><div><h2>${t('sidebar.exclusiveCoupons')}</h2><p>${t('sidebar.couponDescription')}</p><button type="button" class="coupon-promo-button" data-quick-filter="Cupons">${t('sidebar.viewCoupons')} ${icon('arrowRight', 16)}</button></div>
+        <div class="coupon-promo-art">${icon('tag', 47)}<b>%</b></div><div><h2>${t('sidebar.exclusiveCoupons')}</h2><p>${t('sidebar.couponDescription')}</p><button type="button" class="coupon-promo-button" data-quick-filter="coupons">${t('sidebar.viewCoupons')} ${icon('arrowRight', 16)}</button></div>
       </section>
       <section class="side-card join-card">
         <span class="side-icon">${icon('user', 20)}</span><h2>${t('sidebar.foundDeal')}</h2><p>${t('sidebar.joinDescription')}</p><button type="button" class="primary-button" id="join-button">${t('login.connectKeychain')} ${icon('arrow', 16)}</button><button class="share-site-button" id="share-site">${t('sidebar.shareSite')} ${icon('whatsapp', 16)}</button>
@@ -232,21 +236,21 @@ function renderOffers() {
   document.querySelectorAll('[data-category-count]').forEach((node) => {
     node.textContent = String(offers.filter(({ offer }) => offerCategory(offer) === node.dataset.categoryCount).length)
   })
-  document.querySelector('.feed-heading h2').textContent = activeTab === 'Favoritos' ? t('feed.myFavorites') : activeTab === 'Destaques' ? t('feed.featured') : activeTab === 'Recentes' ? t('feed.recent') : activeTab === 'Cupons' ? t('feed.coupons') : activeTab === 'Em alta' ? t('feed.hot') : activeTab === 'Mais baratos' ? t('feed.cheapest') : activeTab
-  document.querySelector('[data-quick-filter="Favoritos"]').setAttribute('aria-pressed', String(activeTab === 'Favoritos'))
-  if (activeTab === 'Favoritos') list = list.filter(({ id }) => savedOffers.has(id))
-  if (activeTab === 'Cupons') list = list.filter(({ offer }) => offer.kind === 'Cupom' || offer.coupon)
-  if (activeStore !== 'Todas as lojas') list = list.filter(({ offer }) => offer.store === activeStore)
-  if (activeCategory !== 'Todas') list = list.filter(({ offer }) => offerCategory(offer) === activeCategory)
-  if (activeTab === 'Mais baratos') {
+  document.querySelector('.feed-heading h2').textContent = t(activeTab === 'favorites' ? 'feed.myFavorites' : 'feed.' + activeTab)
+  document.querySelector('[data-quick-filter="favorites"]').setAttribute('aria-pressed', String(activeTab === 'favorites'))
+  if (activeTab === 'favorites') list = list.filter(({ id }) => savedOffers.has(id))
+  if (activeTab === 'coupons') list = list.filter(({ offer }) => ['Cupom', 'Coupon'].includes(offer.kind) || offer.coupon)
+  if (activeStore) list = list.filter(({ offer }) => offer.store === activeStore)
+  if (activeCategory) list = list.filter(({ offer }) => offerCategory(offer) === activeCategory)
+  if (activeTab === 'cheapest') {
     const sortablePrice = ({ offer }) => {
       const amount = parseBRLPrice(offer.price)
       return Number.isFinite(amount) ? amount : Infinity
     }
     list.sort((a, b) => sortablePrice(a) - sortablePrice(b))
   }
-  if (activeTab === 'Destaques') list.sort((a, b) => voteCount(b) - voteCount(a))
-  if (activeTab === 'Em alta') list.sort((a, b) => (voteCount(b) + b.comments.length * 2) - (voteCount(a) + a.comments.length * 2))
+  if (activeTab === 'featured') list.sort((a, b) => voteCount(b) - voteCount(a))
+  if (activeTab === 'hot') list.sort((a, b) => (voteCount(b) + b.comments.length * 2) - (voteCount(a) + a.comments.length * 2))
   if (searchTerm) list = list.filter((item) => (item.offer.title + ' ' + item.author + ' ' + item.offer.store + ' ' + offerCategory(item.offer) + ' ' + (item.offer.tags || []).join(' ') + ' ' + (item.offer.coupon || '') + ' ' + (item.offer.description || '')).toLowerCase().includes(searchTerm))
   if (!list.length) {
     const empty = offers.length ? t('feed.emptyFiltered') : t('feed.empty')
@@ -254,10 +258,10 @@ function renderOffers() {
     root.innerHTML = '<div class="empty-state"><div class="empty-icon">' + icon('search', 24) + '</div><strong>' + empty + '</strong><span>' + detail + '</span><button class="clear-filter">' + (offers.length ? t('feed.clearFilters') : t('feed.firstOffer')) + '</button></div>'
     root.querySelector('.clear-filter').addEventListener('click', () => {
       if (!offers.length) { if (requireAccount()) document.querySelector('#publish-dialog').showModal(); return }
-      activeTab = 'Destaques'
+      activeTab = 'featured'
       document.querySelectorAll('[data-tab]').forEach((tab) => { const selected = tab.dataset.tab === activeTab; tab.classList.toggle('active', selected); tab.setAttribute('aria-selected', String(selected)) })
       document.querySelectorAll('[data-category]').forEach((button) => button.setAttribute('aria-pressed', 'false'))
-      searchTerm = ''; activeCategory = 'Todas'; activeStore = 'Todas as lojas'; document.querySelector('#search-input').value = ''; document.querySelector('#store-filter').value = activeStore; document.querySelectorAll('[data-category]').forEach((button) => button.classList.remove('is-active')); renderOffers()
+      searchTerm = ''; activeCategory = ''; activeStore = ''; document.querySelector('#search-input').value = ''; document.querySelector('#store-filter').value = activeStore; document.querySelectorAll('[data-category]').forEach((button) => button.classList.remove('is-active')); renderOffers()
     })
     return
   }
@@ -625,7 +629,7 @@ function renderOfferPage(discussion, commentError = '') {
       : offerCommentsHaveMore.get(discussion.id)
         ? '<button class="load-comments-button" data-more-comments>' + t('comments.loadOlder') + '</button>'
         : ''
-  document.querySelector('#offer-page').innerHTML = `<div class="offer-page-top"><a href="#top" class="offer-back">${icon('arrow', 15)} ${t('offer.allOffers')}</a><span class="chain-live">${icon('check', 13)} ${t('offer.published')}</span></div><article class="offer-detail-card"><h1>${title}</h1><div class="offer-detail-grid"><section class="offer-product"><div class="offer-hero-media">${image}</div><div class="offer-product-meta"><div><span class="offer-kind-pill">${escapeHTML(item.kind || t('publish.offerKind'))}</span><span class="offer-time">${icon('clock', 14)} ${timeAgo(discussion.created)}</span></div><p class="offer-seller">${t('offer.soldBy')} <b class="store-mark ${store ? store.cls : ''}">${escapeHTML(item.store || t('offer.store'))}</b><span class="seller-check">${icon('check', 12)}</span><span class="seller-by">${t('offer.sellerBy')} <a href="https://peakd.com/@${escapeHTML(discussion.author)}" target="_blank" rel="noopener noreferrer">@${escapeHTML(discussion.author)}</a></span></p>${renderOfferPrice(item, 'offer-detail-price')}${coupon}<p class="offer-detail-description">${escapeHTML(item.description || t('offer.detailsMissing'))}</p><div class="offer-product-actions"><button class="vote-button ${currentAccount && discussion.votes[currentAccount] === 1 ? 'voted' : ''}" data-detail-vote>${icon('flame', 16)} ${voteCount(discussion)}</button><button class="share-button" data-detail-share aria-label="${t('offer.shareWhatsapp')}">${icon('whatsapp', 17)} ${t('offer.share')}</button>${safeUrl ? `<a class="store-cta" href="${safeUrl}" target="_blank" rel="sponsored nofollow noopener noreferrer">${t('offer.goToStore')} ${icon('arrow', 16)}</a>` : ''}</div></section><section class="offer-discussion"><div class="comments-heading"><div><h2>${t('comments.title')} <span>(${discussion.comments.length})</span></h2></div><span class="comments-chain">${icon('check', 13)} Hive</span></div><div class="offer-comments-list">${comments}</div>${commentStatus}<div data-reply-form-slot></div></section></div></article>${renderRelatedOffers(discussion)}<section class="offer-whatsapp-strip"><span class="whatsapp-symbol">${icon('whatsapp', 23)}</span><div><b>${t('offer.shareSectionTitle')}</b><p>${t('offer.shareSectionHelp')}</p></div><button class="whatsapp-cta" data-detail-share>${t('offer.share')} ${icon('arrow', 15)}</button></section>`
+  document.querySelector('#offer-page').innerHTML = `<div class="offer-page-top"><a href="#top" class="offer-back">${icon('arrow', 15)} ${t('offer.allOffers')}</a><span class="chain-live">${icon('check', 13)} ${t('offer.published')}</span></div><article class="offer-detail-card"><h1>${title}</h1><div class="offer-detail-grid"><section class="offer-product"><div class="offer-hero-media">${image}</div><div class="offer-product-meta"><div><span class="offer-kind-pill">${offerKindLabel(item.kind)}</span><span class="offer-time">${icon('clock', 14)} ${timeAgo(discussion.created)}</span></div><p class="offer-seller">${t('offer.soldBy')} <b class="store-mark ${store ? store.cls : ''}">${escapeHTML(item.store || t('offer.store'))}</b><span class="seller-check">${icon('check', 12)}</span><span class="seller-by">${t('offer.sellerBy')} <a href="https://peakd.com/@${escapeHTML(discussion.author)}" target="_blank" rel="noopener noreferrer">@${escapeHTML(discussion.author)}</a></span></p>${renderOfferPrice(item, 'offer-detail-price')}${coupon}<p class="offer-detail-description">${escapeHTML(item.description || t('offer.detailsMissing'))}</p><div class="offer-product-actions"><button class="vote-button ${currentAccount && discussion.votes[currentAccount] === 1 ? 'voted' : ''}" data-detail-vote>${icon('flame', 16)} ${voteCount(discussion)}</button><button class="share-button" data-detail-share aria-label="${t('offer.shareWhatsapp')}">${icon('whatsapp', 17)} ${t('offer.share')}</button>${safeUrl ? `<a class="store-cta" href="${safeUrl}" target="_blank" rel="sponsored nofollow noopener noreferrer">${t('offer.goToStore')} ${icon('arrow', 16)}</a>` : ''}</div></section><section class="offer-discussion"><div class="comments-heading"><div><h2>${t('comments.title')} <span>(${discussion.comments.length})</span></h2></div><span class="comments-chain">${icon('check', 13)} Hive</span></div><div class="offer-comments-list">${comments}</div>${commentStatus}<div data-reply-form-slot></div></section></div></article>${renderRelatedOffers(discussion)}<section class="offer-whatsapp-strip"><span class="whatsapp-symbol">${icon('whatsapp', 23)}</span><div><b>${t('offer.shareSectionTitle')}</b><p>${t('offer.shareSectionHelp')}</p></div><button class="whatsapp-cta" data-detail-share>${t('offer.share')} ${icon('arrow', 15)}</button></section>`
 
   page.querySelector('[data-reply-form-slot]').replaceWith(form)
   page.querySelector('.offer-comments-list').scrollTop = commentScrollTop
@@ -649,7 +653,7 @@ function renderOfferPage(discussion, commentError = '') {
       await voteForOffer(currentAccount, discussion.id, value)
       addPendingOperation(currentAccount, { type: 'offer.vote', offerId: discussion.id, value })
       await loadOffers()
-      showToast(value ? 'Voto publicado na Hive.' : 'Voto removido na Hive.')
+      showToast(value ? t('offer.votePublished') : t('offer.voteRemoved'))
     } catch (error) { showToast(error.message) }
     finally { button.disabled = false }
   })
@@ -707,11 +711,11 @@ async function submitOfferReply(event) {
 document.querySelectorAll('[data-tab]').forEach((button) => button.addEventListener('click', async () => {
   activeTab = button.dataset.tab
   document.querySelectorAll('[data-tab]').forEach((tab) => { const selected = tab === button; tab.classList.toggle('active', selected); tab.setAttribute('aria-selected', String(selected)) })
-  if (activeTab === 'Destaques' || activeTab === 'Recentes' || activeTab === 'Em alta') await loadOffers()
+  if (['featured', 'recent', 'hot'].includes(activeTab)) await loadOffers()
   else renderOffers()
 }))
 document.querySelectorAll('[data-category]').forEach((button) => button.addEventListener('click', () => {
-  activeCategory = activeCategory === button.dataset.category ? 'Todas' : button.dataset.category
+  activeCategory = activeCategory === button.dataset.category ? '' : button.dataset.category
   document.querySelectorAll('[data-category]').forEach((item) => { const selected = item.dataset.category === activeCategory; item.classList.toggle('is-active', selected); item.setAttribute('aria-pressed', String(selected)) })
   if (location.hash !== '#deal-list') location.hash = 'deal-list'
   renderOffers()
@@ -758,7 +762,8 @@ mobileMenu.addEventListener('click', () => {
 mainNav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
   if (mainNav.classList.contains('menu-open')) mobileMenu.click()
 }))
-document.querySelector('#share-site').addEventListener('click', () => window.open('https://wa.me/?text=' + encodeURIComponent('Encontre ofertas da comunidade no CUpom: ' + location.href), '_blank', 'noopener,noreferrer'))
+document.querySelector('#share-site').addEventListener('click', () => window.open('https://wa.me/?text=' + encodeURIComponent(t('toast.shareSite', { url: location.href })), '_blank', 'noopener,noreferrer'))
+document.querySelector('#language-button').addEventListener('click', () => setLocale(locale === 'en' ? 'pt-BR' : 'en'))
 document.querySelectorAll('[data-close]').forEach((button) => button.addEventListener('click', () => document.querySelector('#' + button.dataset.close).close()))
 
 document.querySelector('#login-form').addEventListener('submit', async (event) => {
@@ -780,7 +785,7 @@ document.querySelector('#login-form').addEventListener('submit', async (event) =
     renderCurrentRoute()
     showToast(t('login.connected', { account: currentAccount }))
   } catch (loginError) { error.textContent = loginError.message }
-  finally { submit.disabled = false; submit.innerHTML = 'Conectar conta ' + icon('arrow', 16) }
+  finally { submit.disabled = false; submit.innerHTML = t('login.connect') + ' ' + icon('arrow', 16) }
 })
 
 const offerForm = document.querySelector('#offer-form')
@@ -808,7 +813,7 @@ offerForm.addEventListener('submit', async (event) => {
   if (!data.store) { error.textContent = t('publish.storeRequired'); form.elements.customStore.focus(); return }
   delete data.customStore
   data.storeTag = findStore(data.store)?.tag || ''
-  data.category = categories.some(({ name }) => name === data.category) ? data.category : 'Outros'
+  data.category = categories.some(({ name }) => name === data.category) ? data.category : categories.find(({ key }) => key === 'other')?.name || ''
   data.tags = String(data.tags || '').split(',').map((tag) => tag.trim()).filter(Boolean).slice(0, 5)
   submit.disabled = true
   submit.textContent = t('publish.waiting')
@@ -821,7 +826,7 @@ offerForm.addEventListener('submit', async (event) => {
     showToast(t('publish.sent'))
     await loadOffers()
   } catch (publishError) { error.textContent = publishError.message }
-  finally { submit.disabled = false; submit.innerHTML = 'Publicar na Hive ' + icon('arrow', 16) }
+  finally { submit.disabled = false; submit.innerHTML = t('publish.submit') + ' ' + icon('arrow', 16) }
 })
 
 window.addEventListener('hashchange', () => {
